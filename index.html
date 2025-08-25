@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tính lãi định kỳ</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .form-group {
+      margin: 10px 0;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input {
+      padding: 5px;
+      width: 200px;
+    }
+    button {
+      padding: 10px 15px;
+      margin-top: 10px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    pre {
+      background: #222;
+      color: #0f0;
+      padding: 15px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tính lãi hàng tháng</h1>
+
+  <div class="form-group">
+    <label>Số tháng:</label>
+    <input id="months" type="number" value="12">
+  </div>
+  <div class="form-group">
+    <label>Tiền gốc ban đầu (VNĐ):</label>
+    <input id="initialPrice" type="number" value="400000">
+  </div>
+  <div class="form-group">
+    <label>Tiền nạp định kỳ hàng tháng (VNĐ):</label>
+    <input id="monthlyDeposit" type="number" value="400000">
+  </div>
+  <div class="form-group">
+    <label>% rút mỗi tháng:</label>
+    <input id="percentDraw" type="number" value="2">
+  </div>
+  <div class="form-group">
+    <label>% lãi mỗi tháng:</label>
+    <input id="percentFee" type="number" value="30">
+  </div>
+
+  <button onclick="calculate()">Tính toán</button>
+
+  <h2>Kết quả</h2>
+  <pre id="result"></pre>
+
+  <script>
+    function calculate() {
+      const indexCheck = parseInt(document.getElementById('months').value);
+      let price = parseFloat(document.getElementById('initialPrice').value);
+      const priceMonth = parseFloat(document.getElementById('monthlyDeposit').value);
+      const percentDraw = parseFloat(document.getElementById('percentDraw').value);
+      const percentFee = parseFloat(document.getElementById('percentFee').value);
+
+      let draw = 0; // tổng số tiền đã rút
+      let fee = price; // tổng số tiền đã nạp
+      let output = "";
+
+      for (let index = 0; index < indexCheck; index++) {
+          price = price + ((Math.floor(price / priceMonth) * priceMonth) * percentFee / 100);
+          draw += (price * percentDraw / 100);
+          price = price - (price * percentDraw / 100) + (index + 1 >= indexCheck ? 0: priceMonth);
+          fee += (index + 1 >= indexCheck ? 0 : priceMonth);
+
+          output += `|---------------------------------------------|\n`;
+          output += `| Lãi tháng ${index + 1}: -----------------------------|\n`;
+          output += `| Tổng số tiền trong ví: ${new Intl.NumberFormat("de-DE", { style: "currency", currency: "VND" }).format(
+            Math.ceil(price)
+          )}\n`;
+          output += `| Tổng số tiền đã rút: ${new Intl.NumberFormat("de-DE", { style: "currency", currency: "VND" }).format(Math.ceil(draw))}\n`;
+          output += `| Tổng số tiền đã nạp: ${new Intl.NumberFormat("de-DE", { style: "currency", currency: "VND" }).format(Math.ceil(fee))}\n\n`;
+      }
+
+      document.getElementById("result").textContent = output;
+    }
+  </script>
+</body>
+</html>
